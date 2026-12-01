@@ -287,11 +287,13 @@
 
 @media (min-width: 64rem) {
   .team-list {
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(5, 1fr);
   }
 }
 
 .team-member {
+  display: flex;
+  flex-direction: column;
   background: var(--bg-raised);
   border: 1px solid var(--border);
   padding: var(--space-md);
@@ -315,10 +317,25 @@
   margin: 0.25rem 0;
 }
 
+.team-member .team-experience {
+  font-size: 0.75rem;
+  color: var(--accent-bright);
+  margin-top: 0.25rem;
+  max-width: none;
+}
+
 .team-bio {
   font-size: 0.8125rem;
   color: var(--text-muted);
   max-width: none;
+  margin-bottom: var(--space-md);
+}
+
+.team-linkedin {
+  align-self: flex-start;
+  margin-top: auto;
+  padding: 0.5rem 0.875rem;
+  font-size: 0.6875rem;
 }
 
 /* Workflow */
