@@ -499,20 +499,37 @@
 
     function resize() {
       var rect = footer.getBoundingClientRect();
-      var cssW = Math.min(rect.width, Math.max(rect.height * 2.4, 280));
-      var cssH = rect.height;
+      var cssW = rect.width;
+      var cssH = Math.max(130, Math.min(rect.height * 0.62, 240));
       canvas.style.width = cssW + "px";
       canvas.style.height = cssH + "px";
-      var w = Math.max(1, Math.round(cssW * 0.42));
-      var h = Math.max(1, Math.round(cssH * 0.42));
-      if (w > 420) {
-        h = Math.round(h * (420 / w));
-        w = 420;
+      var w = Math.max(1, Math.round(cssW * 0.5));
+      var h = Math.max(1, Math.round(cssH * 0.5));
+      if (w > 640) {
+        h = Math.round(h * (640 / w));
+        w = 640;
       }
       if (canvas.width !== w || canvas.height !== h) {
         canvas.width = w;
         canvas.height = h;
       }
+    }
+
+    // Weierstrass-style fractal profile in -1..1. dir sets travel direction;
+    // finer octaves travel faster, so the shape keeps changing as it moves.
+    function profile(u, seed, time, dir) {
+      var sum = 0;
+      var norm = 0;
+      var amp = 1;
+      var freq = 1.6;
+      for (var k = 0; k < 7; k++) {
+        var flow = time * 0.5 * (1 + k * 0.35) * dir;
+        sum += amp * Math.sin(u * freq * Math.PI * 2 - flow + seed + k * 2.1);
+        norm += amp;
+        amp *= 0.56;
+        freq *= 2.07;
+      }
+      return sum / norm;
     }
 
     function draw(now) {
@@ -524,66 +541,58 @@
       var shimmer = 15;
       var drift = Math.sin(time * 0.45) * 0.78;
       var block = 2;
-      var turns = 1.45;
-      var span = turns * Math.PI * 2;
-      var scx = h * 0.78;
-      var scy = h * 0.42;
-      var angCorner = Math.atan2((h - 1) - scy, 0 - scx);
-      var rCorner = Math.hypot(scx, (h - 1) - scy);
-      var coreR = Math.max(2, h * 0.02);
-      var growth = Math.log(rCorner / coreR) / span;
+      var crestA = new Float32Array(w);
+      var crestB = new Float32Array(w);
+      var meet = 0.5 + 0.14 * Math.sin(time * 0.23) + 0.05 * Math.sin(time * 0.61 + 1.3);
+      var surge = Math.pow(Math.max(0, Math.sin(time * 0.9)), 2);
+      var clash = new Float32Array(w);
+      for (var cx = 0; cx < w; cx++) {
+        var u = cx / w;
+        // The left train runs right and dies out past the meeting point; the
+        // right train mirrors it. Where both are alive they pile up.
+        var envA = 1 / (1 + Math.exp((u - meet) * 14));
+        var envB = 1 / (1 + Math.exp((meet - u) * 14));
+        var pile = Math.exp(-Math.pow((u - meet) / 0.07, 2));
+        clash[cx] = pile;
+        var lift = h * 0.2 * pile * (0.45 + surge);
+        crestA[cx] = h * 0.62 - profile(u, 0.3, time, 1) * h * 0.26 * (0.4 + envA) - h * 0.08 * envA - lift;
+        crestB[cx] = h * 0.62 - profile(u, 3.7, time, -1) * h * 0.26 * (0.4 + envB) - h * 0.08 * envB - lift;
+      }
 
       for (var y = 0; y < h; y += block) {
         for (var x = 0; x < w; x += block) {
-          var dx = (x + 1) - scx;
-          var dy = (y + 1) - scy;
-          var rad = Math.hypot(dx, dy) + 0.001;
-          var ang = Math.atan2(dy, dx);
-          var delta = angCorner - ang;
-          delta = ((delta % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
-          var best = 1e9;
-          var along = 0;
-          var rLine = coreR;
-          for (var k = 0; k < 4; k++) {
-            var dth = delta + k * Math.PI * 2;
-            if (dth > span + 0.15) continue;
-            var rl = rCorner * Math.exp(-growth * dth);
-            var dist = Math.abs(rad - rl);
-            if (dist < best) {
-              best = dist;
-              along = Math.max(0, Math.min(1, 1 - dth / span));
-              rLine = rl;
-            }
-          }
-          var half = Math.max(h * 0.1, rLine * 0.34);
           var pick = hash01((y * w + x) ^ 539363090);
           var pick2 = hash01((y * w + x) ^ 2654435769);
-          var edge = best / half;
-          if (rad < half * 0.55 && along < 0.25) {
-            edge = Math.min(edge, rad / (half * 0.55));
-          }
-          if (!reduce) edge += drift * (pick - 0.5);
-          var col = plum;
-          var bright = 0.7;
-          if (edge > 0.92 + (pick - 0.5) * 0.55) {
-            if (!(edge < 1.55 && pick > 0.94)) continue;
-            col = plum;
-            bright = 0.7;
+          var jitter = reduce ? 0 : drift * (pick - 0.5) * 6;
+          var dA = (y + 1) - crestA[x] + jitter;
+          var dB = (y + 1) - crestB[x] + jitter;
+          var top = Math.min(crestA[x], crestB[x]);
+          var gap = Math.abs(crestA[x] - crestB[x]);
+          var col;
+          var bright;
+          if (Math.abs(dA) < 2 || Math.abs(dB) < 2) {
+            col = pick < 0.25 ? silver : (pick < 0.85 ? sky : violet);
+            bright = 0.95;
+          } else if (dA > 0 && dB > 0) {
+            if (pick2 > 0.9) continue;
+            col = pick < 0.4 ? sky : (pick < 0.8 ? violet : plum);
+            bright = 0.8;
+          } else if (dA > 0 || dB > 0) {
+            if (pick2 > 0.74) continue;
+            col = pick < 0.15 ? sky : (pick < 0.6 ? violet : plum);
+            bright = 0.62;
           } else {
-            var t = edge < 0 ? 0 : edge;
-            if (t > 0.15 && pick2 > 0.82 + (1 - t) * 0.2) continue;
-            if (t < 0.22) {
-              col = pick < 0.18 ? silver : (pick < 0.72 ? sky : violet);
-              bright = 0.9 - along * 0.15;
-            } else if (t < 0.55) {
-              col = pick < 0.35 ? sky : (pick < 0.7 ? violet : plum);
-              bright = 0.72;
+            // Spray where the two crests meet.
+            var above = top - (y + 1);
+            var reach = (Math.max(0, 1 - gap / 8) * 0.12 + clash[x] * (0.2 + 0.35 * surge)) * h;
+            if (above < reach && pick < 0.38 * (1 - above / (reach || 1))) {
+              col = pick < 0.12 ? silver : sky;
+              bright = 0.75;
             } else {
-              col = pick < 0.6 ? plum : violet;
-              bright = 0.55;
+              continue;
             }
-            bright *= 0.78 + pick2 * 0.4;
           }
+          bright *= 0.82 + pick2 * 0.36;
 
           var yMax = Math.min(h, y + block);
           var xMax = Math.min(w, x + block);
@@ -613,7 +622,7 @@
 
     function frame(now) {
       if (!running) return;
-      if (now - last > 140) {
+      if (now - last > 70) {
         last = now;
         draw(now);
       }
