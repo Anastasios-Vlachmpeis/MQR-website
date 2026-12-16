@@ -1,5 +1,5 @@
 /**
- * MQR — events.js
+ * MQR - events.js
  * Renders month-grouped calendar from data/events.json.
  */
 
@@ -107,6 +107,15 @@
         }
         if (event.description) {
           html += '<p class="calendar-event-detail">' + event.description + "</p>";
+        }
+        var links = event.links || (event.link ? [{ href: event.link, label: "Details" }] : []);
+        if (links.length) {
+          html += '<p class="calendar-event-links">';
+          links.forEach(function (link, i) {
+            if (i) html += " · ";
+            html += '<a href="' + link.href + '" target="_blank" rel="noopener noreferrer">' + link.label + "</a>";
+          });
+          html += "</p>";
         }
         html += "</div>";
         if (event.type) {

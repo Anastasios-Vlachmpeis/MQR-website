@@ -109,7 +109,25 @@
 
 .hero h1 {
   font-size: var(--text-display);
-  max-width: min(11ch, 100%);
+  max-width: min(18ch, 100%);
+}
+
+.hero-word {
+  display: inline-block;
+  overflow-x: clip;
+  white-space: nowrap;
+  vertical-align: baseline;
+  color: var(--accent-bright);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-word {
+    transition: width 420ms ease, opacity 280ms ease;
+  }
+
+  .hero-word.is-out {
+    opacity: 0;
+  }
 }
 
 .page-hero {
@@ -180,6 +198,10 @@
   margin-top: var(--space-xl);
 }
 
+.event-types {
+  grid-auto-flow: dense;
+}
+
 @media (min-width: 48rem) {
   .pillar-grid {
     grid-template-columns: repeat(3, 1fr);
@@ -191,6 +213,10 @@
 
   .event-types {
     grid-template-columns: repeat(2, 1fr);
+  }
+
+  .event-poster {
+    grid-column: 1 / -1;
   }
 }
 
@@ -216,6 +242,23 @@
   font-size: 0.9375rem;
   color: var(--text-muted);
   max-width: none;
+}
+
+.event-poster {
+  margin: 0;
+}
+
+.event-poster img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--border);
+}
+
+.event-poster figcaption {
+  margin-top: var(--space-sm);
+  font-size: 0.75rem;
+  color: var(--text-muted);
 }
 
 .pillar-card .section-num {
@@ -403,7 +446,7 @@
   padding-right: var(--space-md);
   margin-top: var(--space-sm);
   font-size: 1.125rem;
-  font-weight: 700;
+  font-weight: 300;
   letter-spacing: -0.02em;
   color: var(--text);
 }
@@ -430,7 +473,7 @@
 }
 
 .programme-row dt {
-  font-weight: 700;
+  font-weight: 300;
   font-size: 1rem;
   color: var(--text);
 }
@@ -512,7 +555,7 @@
 .calendar-date-day {
   display: block;
   font-size: 1.5rem;
-  font-weight: 700;
+  font-weight: 300;
   letter-spacing: -0.03em;
   color: var(--text);
 }
@@ -547,6 +590,16 @@
   color: var(--text-muted);
   padding-bottom: var(--space-sm);
   max-width: 40rem;
+}
+
+.calendar-event-links {
+  font-size: 0.8125rem;
+  margin-top: var(--space-sm);
+}
+
+.calendar-event-links a {
+  font-weight: 500;
+  color: var(--text);
 }
 
 .type-pill {
@@ -623,7 +676,7 @@
 .faq-item summary {
   padding: var(--space-md) 0;
   font-size: 1rem;
-  font-weight: 700;
+  font-weight: 300;
   cursor: pointer;
   list-style: none;
   color: var(--text);
@@ -739,7 +792,7 @@
 }
 
 .resource-link-list a {
-  font-weight: 700;
+  font-weight: 300;
   color: var(--text);
   text-decoration: none;
 }

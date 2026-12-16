@@ -1,5 +1,5 @@
 /**
- * MQR — main.js
+ * MQR - main.js
  * Mobile nav, header scroll state on home hero.
  */
 
@@ -663,6 +663,77 @@
     }
   }
 
+  function initHeroWord() {
+    var el = document.querySelector(".hero-word");
+    if (!el) return;
+
+    var words = (el.getAttribute("data-words") || "")
+      .split(",")
+      .map(function (word) { return word.trim(); })
+      .filter(Boolean);
+    if (!words.length) return;
+
+    var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var index = 0;
+    var timer = 0;
+
+    el.textContent = words[0];
+    if (reduce) return;
+
+    function measure(word) {
+      var previous = el.style.width;
+      el.style.width = "auto";
+      el.textContent = word;
+      var width = el.getBoundingClientRect().width;
+      el.style.width = previous;
+      return width;
+    }
+
+    function fit() {
+      el.style.width = measure(words[index]) + "px";
+    }
+
+    fit();
+    window.addEventListener("resize", fit);
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(function () {
+        if (!el.classList.contains("is-out")) fit();
+      });
+    }
+
+    function showNext() {
+      el.classList.add("is-out");
+      window.setTimeout(function () {
+        var previous = el.style.width;
+        index = (index + 1) % words.length;
+        var width = measure(words[index]);
+        el.style.width = previous;
+        el.offsetWidth;
+        el.style.width = width + "px";
+        window.setTimeout(function () {
+          el.classList.remove("is-out");
+        }, 420);
+      }, 280);
+    }
+
+    function start() {
+      if (timer || document.hidden) return;
+      timer = window.setInterval(showNext, 2600);
+    }
+
+    function stop() {
+      window.clearInterval(timer);
+      timer = 0;
+    }
+
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden) stop();
+      else start();
+    });
+
+    start();
+  }
+
   function init() {
     initNav();
     initHeaderScroll();
@@ -670,6 +741,7 @@
     initHeroFractal();
     initPageHeroPixels();
     initFooterMark();
+    initHeroWord();
   }
 
   if (document.readyState === "loading") {

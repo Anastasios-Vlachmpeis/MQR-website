@@ -1,26 +1,18 @@
 {
   "upcoming": [
     {
-      "id": "inaugural-future-of-quant-finance",
-      "title": "Inaugural Event: The Future of Quantitative Finance in Maastricht",
-      "date": "2026-10-02",
-      "time": "16:00",
-      "endTime": "18:00",
-      "location": "Maastricht University",
-      "type": null,
-      "description": "We introduce ourselves to prospective members, and a guest talks about the experiences that led him to a role in the industry.",
-      "link": null
-    },
-    {
-      "id": "global-market-making-games",
-      "title": "Global Market Making Games",
-      "date": null,
+      "id": "trading-fair-2027",
+      "title": "The Trading Fair 2027",
+      "date": "2027-04-06",
       "time": null,
       "endTime": null,
-      "location": "Maastricht University",
+      "location": "Hotel Casa, Amsterdam",
       "type": null,
-      "description": "Joint event with Amsterdam Investment Club. More details coming soon.",
-      "link": null
+      "description": "MQR is a community partner. Trading, quant and market-making firms, including Optiver, IMC Trading, Flow Traders, Susquehanna, Da Vinci and Maven Securities, run company sessions, workshops and a career fair. Open to students interested in trading or quant.",
+      "links": [
+        { "href": "https://thetradingfair.com", "label": "Applications" },
+        { "href": "https://thetradingfair.com/pages/company/mqr", "label": "MQR at the fair" }
+      ]
     }
   ],
   "past": []

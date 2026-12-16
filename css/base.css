@@ -14,21 +14,21 @@ h3 {
 }
 
 h1 {
-  font-weight: 700;
+  font-weight: 300;
   font-size: var(--text-page);
   line-height: 0.92;
   letter-spacing: -0.045em;
 }
 
 h2 {
-  font-weight: 700;
+  font-weight: 300;
   font-size: var(--text-section);
   line-height: 1.05;
   letter-spacing: -0.03em;
 }
 
 h3 {
-  font-weight: 700;
+  font-weight: 300;
   font-size: 1.125rem;
   line-height: 1.25;
   letter-spacing: -0.02em;
